@@ -1,0 +1,213 @@
+<main class="page-shell">
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="SoilAdvisor home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M25.8 5.8C15.2 5.6 8.2 8.6 7.1 16.2c-.6 4.1 2 6.9 5.6 6.3 7.8-1.2 11-8.1 13.1-16.7Z" />
+          <path d="M6 27c2.7-7.3 7-11.3 13.4-14.4" />
+        </svg>
+      </span>
+      <span class="brand-name">soil<span>advisor</span></span>
+    </a>
+    <div class="header-note">
+      <span class="header-sparkle" aria-hidden="true">✳</span>
+      Better growing starts with a conversation
+    </div>
+    <span class="header-tag">FIELD NOTES <span>01 / 01</span></span>
+  </header>
+
+  <section class="chat-layout" aria-label="SoilAdvisor chat">
+    <div class="intro-copy">
+      <p class="eyebrow"><span></span> YOUR FARM, IN GOOD HANDS</p>
+      <h1>Good soil.<br /><em>Better questions.</em></h1>
+      <p class="intro-description">
+        A little guidance can change a whole growing season. Tell us what’s
+        happening out there.
+      </p>
+      <div class="intro-footnote">
+        <span class="footnote-icon" aria-hidden="true">✳</span>
+        <span>Thoughtful advice for the ground you grow on.</span>
+      </div>
+    </div>
+
+    <section class="chat-card" aria-label="Chat with your soil advisor">
+      <header class="chat-header">
+        <div class="advisor-avatar" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M25.8 5.8C15.2 5.6 8.2 8.6 7.1 16.2c-.6 4.1 2 6.9 5.6 6.3 7.8-1.2 11-8.1 13.1-16.7Z" />
+            <path d="M6 27c2.7-7.3 7-11.3 13.4-14.4" />
+          </svg>
+        </div>
+        <div class="advisor-details">
+          <h2>Your soil advisor</h2>
+          <p>
+            <span
+              class="online-dot"
+              [class.status-warning]="serviceStatus === 'setup' || serviceStatus === 'checking'"
+              [class.status-offline]="serviceStatus === 'offline'"
+            ></span>
+            {{ serviceStatusText }}
+          </p>
+        </div>
+        <span class="secure-label" title="Your provider key stays on the server">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="3.5" y="7" width="9" height="7" rx="1.5" />
+            <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+          </svg>
+          PRIVATE
+        </span>
+      </header>
+
+      <div class="chat-window" #chatWindow aria-live="polite" aria-relevant="additions">
+        <div class="chat-date"><span>TODAY</span></div>
+
+        @for (item of messages; track $index) {
+          <div class="message-row" [class.user-row]="item.role === 'user'">
+            @if (item.role === 'assistant') {
+              <span class="message-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M19.2 4.5C11.3 4.4 6.2 6.6 5.3 12.3c-.4 3.1 1.5 5.2 4.2 4.7 5.9-.9 8.3-6.1 9.7-12.5Z" />
+                  <path d="M4.5 20.5c2-5.5 5.3-8.5 10.1-10.8" />
+                </svg>
+              </span>
+            }
+            <div class="message-content" [class.user-message]="item.role === 'user'" [class.error-message]="item.error">
+              @if (item.intakeQuestion) {
+                <div class="general-answer-label intake-progress">
+                  FARM DETAILS · QUESTION {{ item.intakeProgress }} OF 5
+                </div>
+              }
+              <p>{{ item.content }}</p>
+              @if (item.citations?.length) {
+                <div class="message-citations" aria-label="Sources">
+                  <span class="citations-label">SOURCES</span>
+                  @for (citation of item.citations; track $index) {
+                    <span class="citation-chip">
+                      [{{ $index + 1 }}] {{ citation.document }}
+                      @if (citation.page !== null) {
+                        · p. {{ citation.page }}
+                      }
+                    </span>
+                  }
+                </div>
+              } @else if (item.role === 'assistant' && item.grounded === false && !item.intakeQuestion) {
+                <div class="general-answer-label">
+                  GENERAL AI · NOT FROM YOUR DOCUMENTS
+                </div>
+              }
+              <time>{{ item.role === 'user' ? 'YOU' : 'SOIL ADVISOR' }} <span>·</span> JUST NOW</time>
+            </div>
+          </div>
+        }
+
+        @if (messages.length === 1 && !isLoading) {
+          <div class="prompt-area">
+            <p class="prompt-label">NOT SURE WHERE TO START?</p>
+            <div class="prompt-list">
+              @for (prompt of prompts; track prompt) {
+                <button class="prompt-chip" type="button" (click)="sendPrompt(prompt)">
+                  {{ prompt }}
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5" />
+                  </svg>
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (isLoading) {
+          <div class="message-row" aria-label="Your soil advisor is thinking">
+            <span class="message-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M19.2 4.5C11.3 4.4 6.2 6.6 5.3 12.3c-.4 3.1 1.5 5.2 4.2 4.7 5.9-.9 8.3-6.1 9.7-12.5Z" />
+                <path d="M4.5 20.5c2-5.5 5.3-8.5 10.1-10.8" />
+              </svg>
+            </span>
+            <div class="typing-indicator" aria-label="Thinking">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (serviceNotice) {
+        <p class="inline-notice" role="status">{{ serviceNotice }}</p>
+      }
+      @if (isRecording) {
+        <p class="inline-notice listening-notice" role="status">
+          <span class="recording-dot"></span>
+          Recording voice note · {{ recordingTime }} —
+          @if (liveTranscriptionActive) {
+            words appear as you speak
+          } @else {
+            stop to transcribe the recording
+          }
+          · tap stop when you’re done
+        </p>
+      } @else if (isTranscribing) {
+        <p class="inline-notice listening-notice" role="status">
+          <span class="recording-dot"></span> Transcribing your voice note…
+        </p>
+      } @else if (speechNotice || !audioRecordingSupported) {
+        <p class="voice-fallback" role="status">
+          {{ speechNotice || 'Audio recording is not available in this browser. You can still type your question.' }}
+        </p>
+      }
+
+      <form class="composer" (ngSubmit)="send()">
+        <div class="composer-box">
+          <textarea
+            name="message"
+            [value]="message"
+            (input)="onMessageInput($event)"
+            (keydown.enter)="onEnter($event)"
+            [disabled]="isLoading"
+            placeholder="Tell me what’s happening in your field..."
+            aria-label="Your message"
+            rows="1"
+            maxlength="4000"
+          ></textarea>
+          <div class="composer-actions">
+            <span class="input-hint">↵ <span>to send</span></span>
+            <button
+              class="voice-button"
+              type="button"
+              (click)="toggleVoiceInput()"
+              [disabled]="!audioRecordingSupported || isLoading || isRequestingMicrophone || isTranscribing"
+              [class.active]="isRecording"
+              [attr.aria-label]="isRecording ? 'Stop recording' : isRequestingMicrophone ? 'Waiting for microphone permission' : audioRecordingSupported ? 'Record a voice note' : 'Audio recording is not supported in this browser'"
+              [attr.title]="isRecording ? 'Stop recording' : isRequestingMicrophone ? 'Waiting for microphone permission' : audioRecordingSupported ? 'Record a voice note' : 'Audio recording is not supported in this browser'"
+              [attr.aria-pressed]="isRecording"
+            >
+              @if (isRecording) {
+                <svg class="stop-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <rect x="5" y="5" width="10" height="10" rx="2" />
+                </svg>
+              } @else {
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <rect x="7" y="2.5" width="6" height="10" rx="3" />
+                  <path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5m-3 0h6" />
+                </svg>
+              }
+            </button>
+            <button class="send-button" type="submit" [disabled]="!message.trim() || isLoading || isTranscribing" aria-label="Send message">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="m3 9 14-6-4.9 14-2.8-5.3L3 9Z" />
+                <path d="m9.3 11.7 3.1-3.1" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <p class="composer-disclaimer">
+          AI-generated guidance is a starting point. Share your soil-test results for more tailored advice.
+        </p>
+      </form>
+    </section>
+  </section>
+
+  <footer class="page-footer">
+    <span>GROW WITH THE GROUND YOU’RE GIVEN.</span>
+    <span>ROOTED IN CARE <i aria-hidden="true">✳</i></span>
+  </footer>
+</main>

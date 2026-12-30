@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+httpx
+python-dotenv
+python-multipart
+google-genai
+pypdf
+python-docx
+chromadb>=1.5,<2
