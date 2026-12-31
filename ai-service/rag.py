@@ -11,7 +11,7 @@ import chromadb
 from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
 from docx import Document
 from pypdf import PdfReader
-
+ 
 
 KNOWLEDGE_DIR = Path(__file__).resolve().parent / "knowledge_base"
 DOCUMENTS_DIR = KNOWLEDGE_DIR / "documents"
